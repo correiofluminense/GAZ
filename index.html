@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAZ</title>
+<meta name="description" content="GAZ, a redação do O Gazetão: transforma a pauta em matéria completa, destaque de capa e post para as redes, com recorte de foto e arte do Instagram.">
+<meta name="theme-color" content="#004185">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GAZ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Montserrat;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/montserrat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/montserrat-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-style:normal;font-weight:900;font-display:swap;src:url(fonts/montserrat-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/source-serif-4-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-serif-4-latin-600-normal.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f9;--card:#fff;--ink:#111827;--mute:#5b6476;--line:#dde3ec;--blue:#004185;--blue2:#004185;--red:#e3001b;--warn:#fff4e0;--warnink:#7a4a00;--field:#fff;--soft:#e8eef8}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#141d2f;--ink:#e8edf5;--mute:#9aa6ba;--line:#26324a;--blue2:#6ea0ff;--warn:#33260c;--warnink:#ffcf80;--field:#0f1727;--soft:#1e2a42}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:700}
+:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;border-bottom:4px solid var(--red)}
+.hd{max-width:1240px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.logo{display:flex;align-items:center;gap:14px;color:#fff}
+.logo img{display:block;height:44px;width:auto}
+.logo small{font-weight:600;font-size:14px;line-height:1.3;opacity:.9;border-left:1px solid rgba(255,255,255,.4);padding-left:14px}
+.hd .sp{flex:1}
+.hd button{background:rgba(255,255,255,.14);color:#fff;font-size:14px}
+.hd button:hover{background:rgba(255,255,255,.24)}
+@media(max-width:620px){.hd{padding:12px 14px}.hd .sp{display:none}.logo{flex:1 1 100%}.hd button{flex:1 1 0;padding:0 8px;font-size:13px}}
+</style>
+<header><div class="hd">
+  <div class="logo"><img id="logoGaz" src="assets/gaz.png" alt="GAZ" width="137" height="44"><small>Redação do<br><span id="jornalNome">O Gazetão</span></small></div>
+  <div class="sp"></div>
+  <button id="btnInstall" type="button" hidden>Instalar</button>
+  <button id="btnHist" type="button">Histórico</button>
+  <button id="btnCfg" type="button">Configurações</button>
+  <button id="btnAjuda" type="button">Ajuda</button>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){main{padding:12px;gap:12px}main .card{padding:16px 14px}main #fInfo{min-height:160px}main .col{gap:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+label span{font-weight:500;color:var(--mute)}
+input,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+textarea{resize:vertical;line-height:1.5}
+#fInfo{min-height:220px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pri{background:var(--red);color:#fff;font-size:16px;flex:1}
+.pri:disabled{opacity:.55;cursor:wait}
+.sec{background:var(--soft);color:var(--blue2)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+#status{font-size:14px;margin-top:12px;color:var(--mute);min-height:1.4em}
+.modo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--mute);margin:-4px 0 4px}
+.modo b{color:var(--ink)}
+.linkbtn{background:none;color:var(--blue2);min-height:32px;padding:0 4px;font-size:13px;text-decoration:underline}
+.passos{border-top:1px solid var(--line);margin-top:18px;padding-top:4px}
+.passo{display:flex;gap:10px;align-items:baseline;font-weight:800;font-size:14px;margin:14px 0 6px}
+.passo i{font-style:normal;display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px}
+.ias{display:flex;flex-wrap:wrap;gap:8px}
+.ias a{flex:1 1 80px;display:grid;place-items:center;min-height:44px;border-radius:8px;background:var(--soft);color:var(--blue2);font-weight:700;text-decoration:none;font-size:14px}
+#fResp{min-height:140px;font-size:14px}
+</style>
+<main>
+<div class="col">
+<section class="card" aria-labelledby="tPauta">
+  <h2 id="tPauta">Pauta</h2>
+  <p class="modo">Modo: <b id="modoNome">copiar e colar</b><button class="linkbtn" id="btnModo" type="button">trocar</button></p>
+  <form id="form" novalidate>
+    <label for="fUrl">Link da matéria original <span>(opcional: a IA lê a matéria pelo link)</span></label>
+    <input id="fUrl" type="url" inputmode="url" placeholder="https://">
+    <label for="fData">Data de publicação</label>
+    <input id="fData" type="date">
+    <label for="fInfo">Informações <span>(texto, release ou dados da matéria)</span></label>
+    <textarea id="fInfo" placeholder="Cole aqui o material completo. Quanto mais dados, melhor a matéria. Se colocou o link acima, pode deixar em branco."></textarea>
+    <label for="fFontes">Fontes para consulta <span>(opcional, não vão para o texto)</span></label>
+    <textarea id="fFontes" rows="2"></textarea>
+    <label for="fCred">Crédito de texto e foto <span>(opcional)</span></label>
+    <input id="fCred" type="text" placeholder="Ex.: texto de Fulano, da Agência Brasil; foto de Beltrano/Agência Brasil">
+    <div class="row" id="rowApi" hidden>
+      <button class="pri" id="btnGerar" type="submit">Gerar pacote</button>
+      <button class="sec" id="btnLimpar" type="button">Limpar</button>
+    </div>
+    <div id="rowCopia">
+      <div class="passos">
+        <p class="passo"><i>1</i>Copie o pedido para a IA</p>
+        <div class="row" style="margin-top:0">
+          <button class="pri" id="btnCopiar" type="submit">Copiar pedido</button>
+          <button class="sec" id="btnLimpar2" type="button">Limpar</button>
+        </div>
+        <p class="passo"><i>2</i>Cole numa IA e envie</p>
+        <div class="ias">
+          <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+        </div>
+        <p class="passo"><i>3</i>Copie a resposta inteira e cole aqui</p>
+        <textarea id="fResp" aria-label="Resposta da IA" placeholder="Cole aqui a resposta completa da IA, com as linhas ■■■ de cada parte."></textarea>
+        <div class="row">
+          <button class="sec" id="btnColar" type="button">Colar</button>
+          <button class="pri" id="btnMontar" type="button">Montar pacote</button>
+        </div>
+      </div>
+    </div>
+    <div class="row" id="rowPromptApi" hidden>
+      <button class="sec" id="btnPrompt" type="button">Copiar como pedido para outra IA</button>
+    </div>
+    <p class="note" id="modoNota"></p>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+</section>
+
+<style>
+.col{display:grid;gap:20px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 14px;text-align:center;color:var(--mute);font-weight:600;cursor:pointer;margin:0}
+.drop:hover,.drop.on{border-color:var(--blue2);color:var(--blue2)}
+.crop{margin-top:16px}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:6px}
+.ch .n{color:var(--mute);font-weight:500}.ch .sp{flex:1}
+.crop canvas{display:block;width:100%;border-radius:8px;background:#000;touch-action:none;cursor:grab}
+.crop canvas:active{cursor:grabbing}
+.crop.alta canvas{max-width:300px}
+.zoom{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
+.zoom input{flex:1;padding:0;border:0;min-height:32px;background:none}
+.aviso{font-size:13px;color:var(--warnink);background:var(--warn);border-radius:8px;padding:6px 10px;margin-top:6px}
+</style>
+<section class="card" aria-labelledby="tFoto">
+  <h2 id="tFoto">Foto</h2>
+  <label class="drop" id="drop" for="fFoto">Escolha uma foto ou arraste para cá<input id="fFoto" type="file" accept="image/*" hidden></label>
+  <div id="crops"></div>
+  <p class="note" id="fotoNote">O recorte é feito aqui mesmo, no seu aparelho: a foto não é enviada para lugar nenhum e não gasta uso da IA. Arraste a imagem dentro de cada quadro para escolher o enquadramento.</p>
+</section>
+</div>
+
+<style>
+#out .empty{color:var(--mute);text-align:center;padding:40px 10px}
+#out .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}
+.sec-h h3{margin:0;font-size:13px;font-weight:800;color:#fff;background:var(--blue);padding:6px 10px;border-radius:6px}
+.sec-h .sp{flex:1}
+.blk{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.blk:first-child{border:0;padding:0;margin:0}
+.fld{margin-top:12px}
+.fh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.fh .n{color:var(--mute);font-weight:500}
+.fh .n.over{color:var(--red);font-weight:800}
+.fh .sp{flex:1}
+.mini{min-height:36px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--blue2)}
+.fld textarea{margin-top:6px;overflow:hidden;resize:none}
+.t-titulo textarea{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:21px;line-height:1.25}
+.t-texto textarea,.t-chamada textarea,.t-legenda textarea,.t-subtitulo textarea{font-family:'Source Serif 4',Georgia,serif;font-size:17px}
+.conf{background:var(--warn);color:var(--warnink);border-radius:10px;padding:12px 14px;margin-top:10px}
+.conf ul{margin:6px 0 0;padding-left:20px}
+.adj{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.art{margin-top:16px}
+.art canvas{display:block;width:100%;max-width:360px;border-radius:10px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.art .note{max-width:360px}
+.adj input{flex:1 1 220px}
+</style>
+<section class="card" id="out" aria-label="Resultado">
+  <div class="empty"><b>O pacote aparece aqui</b>Matéria completa, destaque de capa e post para redes, cada campo com botão de copiar.</div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;width:min(680px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,12,30,.55)}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;flex:1}
+.db{padding:4px 18px 18px;max-height:70vh;overflow:auto}
+.sizes{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:600}
+.dsub{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--blue2);margin:20px 0 4px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:500;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.opt input{flex:0 0 auto;width:20px;height:20px;padding:0;margin:2px 0 0;border:0;accent-color:var(--blue)}
+.opt>span{color:var(--ink)}
+.opt small{display:block;color:var(--mute);margin-top:2px}
+.keyrow{display:flex;gap:8px}.keyrow input{flex:1}
+select{width:100%;font:inherit;font-size:16px;color:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);min-height:44px}
+.btnlike{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;min-height:44px;padding:0 16px;font-weight:700;font-size:16px;cursor:pointer;margin:0}
+.ajuda ol{padding-left:22px;margin:6px 0}.ajuda li{margin:4px 0}.ajuda p{margin:6px 0}
+.hist{list-style:none;margin:10px 0 0;padding:0}
+.hist li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.hist .open{flex:1;text-align:left;background:none;color:var(--ink);font-weight:600;padding:6px 4px;min-height:44px}
+.hist .open small{display:block;color:var(--mute);font-weight:500}
+</style>
+<dialog id="dCfg">
+  <div class="dh"><h2>Configurações</h2><button class="sec" type="button" data-close>Fechar</button></div>
+  <div class="db">
+    <h3 class="dsub">Como a IA escreve</h3>
+    <div class="opts" role="radiogroup" aria-label="Como a IA escreve">
+      <label class="opt"><input type="radio" name="modo" value="copia"><span><b>Copiar e colar</b> (grátis)<small>Você cola o pedido no Claude, no ChatGPT ou no Gemini e traz a resposta de volta. Funciona com qualquer conta.</small></span></label>
+      <label class="opt"><input type="radio" name="modo" value="api"><span><b>Chave da API do Claude</b> (pago por uso)<small>O botão Gerar pacote escreve direto aqui e lê a matéria pelo link. Cada pacote é cobrado à parte da assinatura do Claude.</small></span></label>
+    </div>
+    <div id="apiBox" hidden>
+      <label for="cKey">Chave da API <span>(começa com sk-ant-)</span></label>
+      <div class="keyrow"><input id="cKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button class="sec" id="btnVerChave" type="button">Mostrar</button></div>
+      <label for="cModelo">Modelo</label>
+      <select id="cModelo">
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (recomendado)</option>
+        <option value="claude-opus-5-5">Claude Opus 5.5 (mais caprichado, custa o dobro)</option>
+        <option value="claude-haiku-5-5">Claude Haiku 5.5 (mais barato, texto mais simples)</option>
+      </select>
+      <div class="row"><button class="sec" id="btnTestar" type="button">Testar chave</button><button class="sec" id="btnApagarChave" type="button">Apagar chave</button></div>
+      <p class="note" id="keyNote">A chave fica guardada só neste aparelho, neste navegador. Crie a chave em <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a> e defina lá um limite de gastos.</p>
+      <p class="note" id="keyStatus" role="status" aria-live="polite"></p>
+    </div>
+    <h3 class="dsub">Jornal</h3>
+    <label for="cNome">Nome do jornal</label><input id="cNome" type="text">
+    <label for="cSite">Site</label><input id="cSite" type="text">
+    <label for="cPub">Público</label><input id="cPub" type="text">
+    <label for="cEd">Editorias do site <span>(separadas por vírgula)</span></label><input id="cEd" type="text">
+    <label for="cRef">Textos de referência <span>(2 ou 3 matérias suas, para a IA imitar o estilo)</span></label>
+    <textarea id="cRef" rows="10" placeholder="Cole aqui matérias já publicadas que representem o estilo do jornal."></textarea>
+    <label>Tamanho das imagens <span>(em pixels: largura × altura)</span></label>
+    <div class="sizes">
+      <span>Site</span><input id="cSW" type="number" min="100" max="6000" aria-label="Largura da imagem do site"><span>×</span><input id="cSH" type="number" min="100" max="6000" aria-label="Altura da imagem do site">
+      <span>Redes</span><input id="cRW" type="number" min="100" max="6000" aria-label="Largura da imagem das redes"><span>×</span><input id="cRH" type="number" min="100" max="6000" aria-label="Altura da imagem das redes">
+    </div>
+    <p class="note" id="cfgNote">As configurações são salvas automaticamente, neste aparelho.</p>
+    <h3 class="dsub">Cópia de segurança</h3>
+    <p class="note" style="margin-top:0">Configurações e histórico ficam só neste aparelho. Guarde uma cópia para levar a outro celular ou computador.</p>
+    <div class="row"><button class="sec" id="btnExport" type="button">Salvar cópia</button><label class="sec btnlike" for="fImport">Restaurar cópia<input id="fImport" type="file" accept="application/json,.json" hidden></label></div>
+  </div>
+</dialog>
+<dialog id="dAjuda">
+  <div class="dh"><h2>Como usar o GAZ</h2><button class="sec" type="button" data-close>Fechar</button></div>
+  <div class="db ajuda">
+    <h3 class="dsub">No modo copiar e colar</h3>
+    <ol>
+      <li>Preencha a pauta: cole o link da matéria original, as informações ou os dois.</li>
+      <li>Toque em <b>Copiar pedido</b> e abra o Claude, o ChatGPT ou o Gemini.</li>
+      <li>Cole o pedido na conversa e envie. Se você colocou um link, use uma IA com acesso à internet.</li>
+      <li>Copie a resposta inteira da IA, volte ao GAZ, cole no passo 3 e toque em <b>Montar pacote</b>.</li>
+    </ol>
+    <h3 class="dsub">No modo chave da API</h3>
+    <ol>
+      <li>Em Configurações, escolha <b>Chave da API do Claude</b> e cole a sua chave.</li>
+      <li>Preencha a pauta e toque em <b>Gerar pacote</b>. O Claude lê o link sozinho, se houver.</li>
+    </ol>
+    <h3 class="dsub">Foto e arte</h3>
+    <p>Escolha a foto da galeria ou tire na hora. Arraste dentro de cada quadro para enquadrar. A arte do Instagram aparece embaixo do pacote, com o botão <b>Compartilhar</b> para mandar direto para o Instagram ou salvar na galeria. A foto não sai do aparelho.</p>
+    <h3 class="dsub">Instalar no celular</h3>
+    <p><b>Android:</b> no Chrome, toque em <b>Instalar</b> no topo do GAZ ou, no menu ⋮, em <b>Adicionar à tela inicial</b>.<br><b>iPhone:</b> no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.</p>
+    <p>Depois de aberto uma vez, o GAZ abre mesmo sem internet. Só escrever a matéria precisa de internet.</p>
+  </div>
+</dialog>
+<dialog id="dHist">
+  <div class="dh"><h2>Histórico</h2><button class="sec" type="button" data-close>Fechar</button></div>
+  <div class="db"><ul class="hist" id="histList"></ul><p class="note" id="histNote"></p></div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEF = {nome:'O Gazetão', site:'jornalogazetao.com.br', publico:'quem vive na Região Metropolitana do Rio de Janeiro', ref:'', editorias:'Cidades, Brasil, Política, Geral', siteW:1200, siteH:675, redesW:1080, redesH:1350, modo:'copia', modelo:'claude-sonnet-5-5'};
+let cfg = {...DEF}, pkg = null, pauta = null, convo = null, curId = null, hist = [];
+
+/* ---------- datas ---------- */
+const pad = n => String(n).padStart(2,'0');
+const today = () => {const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const fmtData = s => {if(!s)return '';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})};
+$('fData').value = today();
+
+/* ---------- armazenamento (só neste aparelho) ---------- */
+const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let apiKey = '';
+try{ apiKey = localStorage.getItem('gz-key')||''; }catch(e){}
+function loadAll(){
+  cfg={...DEF,...(LS.get('gz-cfg')||{})}; hist=LS.get('gz-hist')||[];
+  fillCfg(); aplicaModo();
+}
+let cfgTimer=null;
+function saveCfg(){
+  clearTimeout(cfgTimer);
+  cfgTimer=setTimeout(()=>{
+    $('cfgNote').textContent = LS.set('gz-cfg',cfg) ? 'Configurações salvas neste aparelho.' : 'Não foi possível salvar. O navegador pode estar em modo anônimo.';
+  },500);
+}
+function saveHist(){
+  if(!pkg) return;
+  const item={t:Date.now(),pauta,pkg};
+  if(!curId) curId='h'+item.t;
+  item.id=curId;
+  const i=hist.findIndex(h=>h.id===curId);
+  if(i>=0) hist[i]=item; else hist.unshift(item);
+  hist=hist.slice(0,40);
+  LS.set('gz-hist',hist);
+}
+function delHist(id){
+  hist=hist.filter(h=>h.id!==id);
+  LS.set('gz-hist',hist);
+  drawHist();
+}
+
+/* ---------- configurações ---------- */
+const cfgMap={cNome:'nome',cSite:'site',cPub:'publico',cEd:'editorias',cRef:'ref',cSW:'siteW',cSH:'siteH',cRW:'redesW',cRH:'redesH',cModelo:'modelo'};
+function fillCfg(){
+  for(const [id,k] of Object.entries(cfgMap)) $(id).value=cfg[k]||'';
+  if(!$('cModelo').value) $('cModelo').value=DEF.modelo;
+  for(const r of document.querySelectorAll('input[name=modo]')) r.checked = r.value===cfg.modo;
+  $('cKey').value=apiKey;
+  $('jornalNome').textContent=cfg.nome||'jornal';
+}
+for(const [id,k] of Object.entries(cfgMap)) $(id).addEventListener('input',e=>{cfg[k]=e.target.value;$('jornalNome').textContent=cfg.nome||'jornal';saveCfg();if(k.endsWith('W')||k.endsWith('H'))drawCrops();refreshArt()});
+for(const r of document.querySelectorAll('input[name=modo]')) r.addEventListener('change',()=>{ if(r.checked){ cfg.modo=r.value; saveCfg(); aplicaModo(); } });
+$('cKey').addEventListener('input',e=>{ apiKey=e.target.value.trim(); try{ apiKey?localStorage.setItem('gz-key',apiKey):localStorage.removeItem('gz-key'); }catch(err){} $('keyStatus').textContent=apiKey?'Chave guardada neste aparelho.':''; aplicaModo(); });
+$('btnVerChave').onclick=()=>{ const i=$('cKey'); const v=i.type==='password'; i.type=v?'text':'password'; $('btnVerChave').textContent=v?'Esconder':'Mostrar'; };
+$('btnApagarChave').onclick=()=>{ apiKey=''; $('cKey').value=''; try{localStorage.removeItem('gz-key')}catch(e){} $('keyStatus').textContent='Chave apagada deste aparelho.'; aplicaModo(); };
+$('btnTestar').onclick=async()=>{
+  const n=$('keyStatus');
+  if(!apiKey){ n.textContent='Cole a chave antes de testar.'; return; }
+  n.textContent='Testando…';
+  try{ await claudeAPI([{role:'user',content:'Responda apenas: OK'}],{max:5,quiet:true}); n.textContent='Chave funcionando. Pode gerar os pacotes.'; }
+  catch(e){ n.textContent=errMsg(e); }
+};
+$('btnCfg').onclick=()=>$('dCfg').showModal();
+$('btnModo').onclick=()=>$('dCfg').showModal();
+$('btnAjuda').onclick=()=>$('dAjuda').showModal();
+$('btnHist').onclick=()=>{drawHist();$('dHist').showModal()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+const usaAPI = () => cfg.modo==='api' && !!apiKey;
+function aplicaModo(){
+  const api = cfg.modo==='api';
+  $('apiBox').hidden = !api;
+  $('rowApi').hidden = !usaAPI();
+  $('rowPromptApi').hidden = !usaAPI();
+  $('rowCopia').hidden = usaAPI();
+  $('modoNome').textContent = usaAPI() ? 'chave da API do Claude' : 'copiar e colar';
+  $('modoNota').textContent = api && !apiKey
+    ? 'O modo chave da API está escolhido, mas falta colar a chave em Configurações. Até lá, use o copiar e colar.'
+    : usaAPI()
+      ? 'O Claude escreve direto aqui e, se houver link, lê a matéria original. Cada pacote é cobrado na sua conta da API. Confira sempre a parte "Para conferir" antes de publicar.'
+      : 'Confira sempre a parte "Para conferir" antes de publicar.';
+  if(pkg) render();
+}
+
+/* ---------- cópia de segurança ---------- */
+$('btnExport').onclick=()=>{
+  const dados={app:'GAZ',versao:1,salvoEm:new Date().toISOString(),cfg,hist};
+  const blob=new Blob([JSON.stringify(dados,null,1)],{type:'application/json'});
+  salvarArquivo(blob,`gaz-copia-${today()}.json`);
+  $('cfgNote').textContent='Cópia salva. A chave da API não vai na cópia.';
+};
+$('fImport').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.app!=='GAZ'||!d.cfg) throw new Error('formato');
+    cfg={...DEF,...d.cfg}; LS.set('gz-cfg',cfg);
+    const ids=new Set(hist.map(h=>h.id));
+    hist=[...(d.hist||[]).filter(h=>h&&h.id&&!ids.has(h.id)),...hist].sort((x,y)=>y.t-x.t).slice(0,40); LS.set('gz-hist',hist);
+    fillCfg(); aplicaModo(); drawCrops(); refreshArt();
+    $('cfgNote').textContent='Cópia restaurada.';
+  }catch(err){ $('cfgNote').textContent='Esse arquivo não é uma cópia do GAZ.'; }
+});
+
+/* ---------- prompt ---------- */
+const REGRAS = c => `1. APURAÇÃO E PRECISÃO
+- Os dados enviados são a base. Use nomes, cargos, números, datas e locais exatamente como estão.
+- Nunca invente declarações, aspas, números, nomes, cargos, datas ou contexto. Só use aspas que estejam no material.
+- Toda pessoa citada precisa de nome e cargo. Toda informação precisa dizer de onde veio: nada de "relatos" ou "informações" sem dono.
+- Não sugira relação de causa entre fatos (por exemplo, entre um crime e uma disputa política) se nenhuma fonte oficial tiver feito essa ligação. O contexto pode entrar, em parágrafo próprio e sem conectivos como "já que" ou "por causa de".
+- Antes de usar "no mesmo mês", "na semana passada" ou expressões parecidas, confira as datas.
+- Se faltar uma informação importante ou se as fontes divergirem, não preencha a lacuna por conta própria. Escreva com o que é seguro e registre o problema em "para conferir".
+- Quando a matéria se basear quase toda em um único veículo ou órgão, cite essa fonte uma vez no texto, de preferência no primeiro parágrafo em que ela aparece, e deixe a linha de crédito cobrir o resto. Não repita "segundo...", "de acordo com..." ou "ainda segundo..." a cada parágrafo para a mesma fonte. Declarações e números de pessoas ou órgãos diferentes continuam atribuídos a quem os deu.
+- Material de assessoria de imprensa não é matéria pronta. Tire o tom promocional ("reforça o compromisso", "mais uma conquista", "gestão comprometida") e atribua as afirmações a quem as fez ("segundo a prefeitura", "de acordo com a secretaria").
+- Reescreva tudo com suas palavras. Não copie frases do material de origem, exceto declarações entre aspas.
+
+2. SEM LINKS
+- Não coloque links, URLs, endereços de sites, notas de rodapé, números de referência ([1], [2]) nem lista de fontes em nenhuma versão.
+- A origem da informação aparece no próprio texto, como faz a imprensa ("informou a Secretaria de Estado de Saúde", "segundo dados do IBGE").
+- Quando a matéria se basear em material de outro órgão ou veículo, inclua a linha de crédito "Com informações de [órgão ou veículo]". Se a pauta trouxer o autor do texto ou da foto, credite também (ex.: "Com informações de Fulano, da Agência Brasil" / "Foto: Beltrano/Agência Brasil").
+
+3. A VOZ DO JORNAL
+O texto precisa soar como escrito por um jornalista experiente da região, e não por uma máquina.
+- Pirâmide invertida: o primeiro parágrafo responde o que aconteceu, quem, quando, onde e, se possível, como ou por quê. A informação mais forte depois do lead vem logo em seguida, antes de detalhes burocráticos.
+- Frases curtas, em ordem direta e na voz ativa. Um assunto por parágrafo, com duas a quatro frases cada. Não repita a mesma informação em parágrafos diferentes.
+- Prefira o concreto ao abstrato: números, nomes, lugares, prazos e valores. Explique siglas na primeira menção e termos técnicos em palavras simples. Qualquer leitor, de qualquer escolaridade, precisa entender.
+- Quando o fato afetar ${c.publico}, mostre isso com informação prática: quem tem direito, onde ir, o que muda, a partir de quando. Não force essa ligação quando ela não existir.
+- Seja imparcial: sem opinião e sem adjetivos de juízo ("importante", "histórico", "polêmico", "incrível"). Em temas com conflito, apresente as posições que estão no material. Se só houver um lado, registre em "para conferir".
+- Use verbos de atribuição neutros: "disse", "afirmou", "informou", "explicou".
+- Siga os padrões da imprensa brasileira. Datas próximas vêm com o dia entre parênteses: "nesta quarta-feira (10)", "na próxima sexta-feira (12)", tomando como referência a data de publicação. Se ela não for informada, use a data completa ("no dia 10 de dezembro"). Valores ficam como "R$ 2,5 milhões". Títulos e subtítulos levam verbo, ficam no presente e não têm ponto final.
+
+Evite marcas de texto de IA. Esta regra é tão importante quanto as outras:
+- expressões como "vale ressaltar", "é importante destacar", "nesse sentido", "nesse contexto", "diante desse cenário", "em suma", "cada vez mais", "desempenha um papel fundamental", "um marco", "um passo importante", "reforça o compromisso", "promete transformar", "não apenas... mas também";
+- palavras infladas: "cenário", "jornada", "potencializar", "alavancar", "robusto", "inovador", "crucial";
+- jargão policial e burocrático: "efetuou disparos", "foi a óbito", "elemento", "meliante". Escreva como se fala: "atirou", "morreu";
+- vários parágrafos seguidos abertos com "Além disso";
+- perguntas retóricas, frases de efeito e sequências de três adjetivos;
+- parágrafo final com moral ou conclusão ("A iniciativa mostra que...", "Resta saber se..."). Termine com informação: próximo passo, prazo, serviço ou contexto;
+- travessão (—) como recurso frequente. Prefira vírgula, ponto ou parênteses;
+- negrito, listas com marcadores e emojis.`;
+
+const PAUTA = p => `=== PAUTA ===
+Data de publicação: ${p.data ? fmtData(p.data) : 'não informada'}
+Link da matéria original: ${p.url || 'nenhum'}
+Informações:
+${p.info || '(nenhuma além do link)'}
+Fontes para consulta (só para apuração; não reproduza links):
+${p.fontes||'nenhuma'}
+Crédito de texto e foto:
+${p.cred||'nenhum'}
+=== FIM DA PAUTA ===`;
+
+const REF = c => c.ref && c.ref.trim() ? `\n\n=== TEXTOS DE REFERÊNCIA (matérias do jornal; imite o estilo, não o conteúdo) ===\n${c.ref.trim()}\n=== FIM ===` : '';
+
+const promptJSON = (p,c) => `Você é repórter e editor do ${c.nome}, jornal regional com portal de notícias (${c.site}) voltado a ${c.publico}. Transforme a pauta abaixo em um pacote pronto para publicar, com três versões do mesmo fato: matéria completa, destaque de capa e post para redes sociais. As três versões usam os mesmos dados, e a capa e as redes não trazem nenhum fato que não esteja na matéria completa. ${p.url ? 'Antes de escrever, abra o link da matéria original que está na pauta com a ferramenta web_fetch e use o texto dela como material de base, junto com as informações enviadas. Não pesquise outros sites. Se não conseguir abrir o link, trabalhe com o que foi enviado e registre isso em "conferir".' : 'Trabalhe só com o material da pauta.'}
+
+${REGRAS(c)}
+
+4. FORMATO DA RESPOSTA
+Responda apenas com um objeto JSON válido, sem nenhum texto antes ou depois e sem cercas de código, exatamente com estas chaves:
+{"materia":{"editoria":"","titulo":"","subtitulo":"","texto":"","credito":""},"capa":{"titulo":"","subtitulo":"","chamada":""},"redes":{"titulo":"","legenda":""},"conferir":[]}
+- materia.editoria: exatamente uma destas editorias do site: ${c.editorias}.
+- materia.titulo: até 90 caracteres, informativo, com verbo.
+- materia.subtitulo: uma frase de até 200 caracteres que acrescenta informação sem repetir o título.
+- materia.texto: de 500 a 900 palavras quando o material permitir; se o material for curto, escreva menos e nunca encha o texto. Parágrafos separados por uma linha em branco. Em textos longos, no máximo três intertítulos curtos, cada um num parágrafo próprio começando com "## ".
+- materia.credito: a linha de crédito, ou "" se não houver.
+- capa.titulo: até 70 caracteres, com verbo, sem palavras de juízo como "execução", "tragédia" ou "chocante"; pode ser diferente do título da matéria.
+- capa.subtitulo: uma frase curta, com verbo.
+- capa.chamada: um parágrafo de duas ou três frases, com até 300 caracteres. Conte o essencial e indique o que o leitor vai encontrar na matéria completa. Sem clichês como "Confira!" ou "Saiba tudo".
+- redes.titulo: no máximo 40 caracteres, contando os espaços. Conte antes de responder.
+- redes.legenda: dois ou três parágrafos curtos, separados por linha em branco, contando o que aconteceu, quem é afetado e o que muda. Linguagem acessível, sem hashtags, sem emojis e sem links. Termine com uma frase curta dizendo que a matéria completa está no site do ${c.nome}.
+- conferir: primeiro o que você não conseguiu confirmar (dados que faltaram, nomes ausentes, atribuições vagas), depois o que ainda não foi divulgado. Uma frase por item. Lista vazia se não houver nada.
+
+${PAUTA(p)}${REF(c)}`;
+
+const promptTexto = (p,c) => `Você é repórter e editor do ${c.nome}, jornal regional com portal de notícias (${c.site}) voltado a ${c.publico}. Sua tarefa é transformar a pauta que está no fim desta mensagem em um pacote pronto para publicar, com três versões do mesmo fato: matéria completa, destaque de capa e post para redes sociais. As três versões precisam usar os mesmos dados. Se você tiver acesso à internet, pesquise para confirmar e completar, dando preferência a fontes oficiais; se não tiver, trabalhe só com o material enviado.${p.url ? ' A pauta traz o link da matéria original: abra o link e use o texto dela como base. Se não conseguir abrir, diga isso em PARA CONFERIR e trabalhe com o que foi enviado.' : ''}
+
+${REGRAS(c).replace(/registre o problema em "para conferir"/,'anote o problema na parte PARA CONFERIR, no final').replace(/registre em "para conferir"/,'avise em PARA CONFERIR')}
+
+4. O QUE ENTREGAR
+Responda só com o pacote, em texto simples, sem asteriscos, sem # e sem formatação markdown. Não escreva introdução nem comentário antes ou depois.
+- Cada uma das quatro partes começa com a sua linha de abertura, copiada exatamente como no modelo, com os quadrados (■).
+- Deixe uma linha em branco antes e depois de cada linha de abertura, entre cada rótulo, entre os parágrafos e antes da linha de crédito.
+- O destaque de capa e o post das redes só podem usar dados que estão na matéria completa.
+
+■■■■■■■■■■ MATÉRIA COMPLETA ■■■■■■■■■■
+
+EDITORIA: [uma destas: ${c.editorias}]
+
+TÍTULO: [até 90 caracteres, informativo, com verbo]
+
+SUBTÍTULO: [uma frase de até 200 caracteres que acrescenta informação sem repetir o título]
+
+TEXTO:
+
+[de 500 a 900 palavras quando o material permitir; nunca encha o texto. No máximo três intertítulos curtos, cada um em linha própria.]
+
+[linha de crédito, quando houver]
+
+■■■■■■■■■■ DESTAQUE DE CAPA ■■■■■■■■■■
+
+TÍTULO: [até 70 caracteres, com verbo, sem palavras de juízo]
+
+SUBTÍTULO: [uma frase curta, com verbo]
+
+CHAMADA: [duas ou três frases, até 300 caracteres, indicando o que o leitor encontra na matéria completa; sem "Confira!" ou "Saiba tudo"]
+
+■■■■■■■■■■ REDES SOCIAIS ■■■■■■■■■■
+
+TÍTULO: [no máximo 40 caracteres, contando os espaços]
+
+LEGENDA:
+
+[dois ou três parágrafos curtos; sem hashtags, emojis ou links; termine dizendo que a matéria completa está no site do ${c.nome}]
+
+■■■■■■■■■■ PARA CONFERIR (NÃO PUBLICAR) ■■■■■■■■■■
+
+[primeiro o que você não conseguiu confirmar, depois o que ainda não foi divulgado; uma linha por item; ou "Nada a conferir"]
+
+${PAUTA(p)}${REF(c)}`;
+
+/* ---------- ler a resposta da IA ---------- */
+const vazio = () => ({materia:{editoria:'',titulo:'',subtitulo:'',texto:'',credito:''},capa:{titulo:'',subtitulo:'',chamada:''},redes:{titulo:'',legenda:''},conferir:[]});
+function parseJSON(t){
+  const a=t.indexOf('{'), b=t.lastIndexOf('}');
+  if(a<0||b<=a) throw new Error('sem JSON');
+  const v=JSON.parse(t.slice(a,b+1));
+  const s=x=>typeof x==='string'?x:'';
+  return {
+    materia:{editoria:s(v.materia?.editoria),titulo:s(v.materia?.titulo),subtitulo:s(v.materia?.subtitulo),texto:s(v.materia?.texto),credito:s(v.materia?.credito)},
+    capa:{titulo:s(v.capa?.titulo),subtitulo:s(v.capa?.subtitulo),chamada:s(v.capa?.chamada)},
+    redes:{titulo:s(v.redes?.titulo),legenda:s(v.redes?.legenda)},
+    conferir:Array.isArray(v.conferir)?v.conferir.filter(x=>typeof x==='string'&&x.trim()):[]
+  };
+}
+/* Lê o pacote em texto, com as linhas ■■■ (o formato pedido às outras IAs) */
+const semAcento = t => t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const SECAO = l => { const u=semAcento(l); if(/MATERIA COMPLETA/.test(u)) return 'materia'; if(/DESTAQUE DE CAPA/.test(u)) return 'capa'; if(/REDES SOCIAIS/.test(u)) return 'redes'; if(/PARA CONFERIR/.test(u)) return 'conferir'; return null; };
+const CABS = {'MATERIA COMPLETA':'materia','DESTAQUE DE CAPA':'capa','REDES SOCIAIS':'redes','PARA CONFERIR':'conferir','PARA CONFERIR (NAO PUBLICAR)':'conferir'};
+const secaoDe = l => /■/.test(l) ? SECAO(l) : (CABS[semAcento(l).replace(/[■=\-#*_:]/g,' ').replace(/\s+/g,' ').trim()]||null);
+const ROTULOS = {EDITORIA:'editoria',TITULO:'titulo',SUBTITULO:'subtitulo',TEXTO:'texto',CHAMADA:'chamada',LEGENDA:'legenda'};
+function parseTexto(t){
+  const linhas=t.replace(/\r/g,'').split('\n').map(l=>l.replace(/\*\*|__/g,'').replace(/^\s*#{1,6}\s*/,'').trim());
+  const out=vazio(); const buf={}; const conf=[]; let sec=null, campo=null;
+  for(const l of linhas){
+    const nova=secaoDe(l);
+    if(nova){ sec=nova; campo=null; continue; }
+    if(!sec) continue;
+    if(sec==='conferir'){ const x=l.replace(/^([-•*]|\d+[.)])\s*/,'').trim(); if(x&&!/^nada a conferir\.?$/i.test(x)) conf.push(x); continue; }
+    const m=l.match(/^([A-Za-zÀ-ÿ]+)\s*:\s*(.*)$/), k=m&&ROTULOS[semAcento(m[1])];
+    if(k && !(sec==='materia'&&campo==='texto')){ campo=k; buf[sec+'.'+k]=m[2]?[m[2]]:[]; continue; }
+    if(campo) (buf[sec+'.'+campo]=buf[sec+'.'+campo]||[]).push(l);
+  }
+  const junta = a => (a||[]).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  for(const [key,a] of Object.entries(buf)){ const [s1,k]=key.split('.'); if(k in out[s1]) out[s1][k]=junta(a); }
+  // linha de crédito no fim da matéria
+  const pars=out.materia.texto.split(/\n{2,}/), cred=[];
+  while(pars.length>1 && /^(com informa[cç][oõ]es|fotos?\s*:|texto\s*:|cr[eé]dito)/i.test(pars[pars.length-1].trim())) cred.unshift(pars.pop().trim());
+  out.materia.texto=pars.join('\n\n'); out.materia.credito=cred.join('\n');
+  out.conferir=conf;
+  if(!out.materia.titulo||!out.materia.texto) throw new Error('formato');
+  return out;
+}
+function lerPacote(t){
+  t=(t||'').trim();
+  if(/"materia"\s*:/.test(t)){ try{ return parseJSON(t); }catch(e){} }
+  return parseTexto(t);
+}
+const pacoteTexto = k => `■■■■■■■■■■ MATÉRIA COMPLETA ■■■■■■■■■■
+
+EDITORIA: ${k.materia.editoria}
+
+TÍTULO: ${k.materia.titulo}
+
+SUBTÍTULO: ${k.materia.subtitulo}
+
+TEXTO:
+
+${k.materia.texto}${k.materia.credito?`\n\n${k.materia.credito}`:''}
+
+■■■■■■■■■■ DESTAQUE DE CAPA ■■■■■■■■■■
+
+TÍTULO: ${k.capa.titulo}
+
+SUBTÍTULO: ${k.capa.subtitulo}
+
+CHAMADA: ${k.capa.chamada}
+
+■■■■■■■■■■ REDES SOCIAIS ■■■■■■■■■■
+
+TÍTULO: ${k.redes.titulo}
+
+LEGENDA:
+
+${k.redes.legenda}
+
+■■■■■■■■■■ PARA CONFERIR (NÃO PUBLICAR) ■■■■■■■■■■
+
+${k.conferir.length?k.conferir.join('\n'):'Nada a conferir'}`;
+
+/* ---------- Claude pela API (modo chave) ---------- */
+class ErroAPI extends Error{ constructor(code,msg){ super(msg||code); this.code=code; } }
+function errMsg(e){
+  const c=e?.code, m=(e?.message||'').toLowerCase();
+  if(c==='offline') return 'Sem internet agora. Para escrever a matéria, o GAZ precisa de conexão.';
+  if(c===401||c==='authentication_error') return 'A chave da API não foi aceita. Confira a chave em Configurações.';
+  if(/credit|balance|billing/.test(m)) return 'A conta da API está sem crédito. Coloque crédito no Claude Console ou use o modo copiar e colar.';
+  if(c===403||c==='permission_error') return 'Essa chave não tem permissão para usar este modelo. Troque o modelo ou a chave em Configurações.';
+  if(c===429||c==='rate_limit_error') return 'Muitos pedidos seguidos. Espere um minuto e tente de novo.';
+  if(c===529||c==='overloaded_error') return 'O Claude está sobrecarregado agora. Tente de novo em alguns minutos.';
+  if(c==='pause_turn') return 'A leitura do link demorou demais. Tente de novo ou cole o texto da matéria em Informações.';
+  if(c==='max_tokens') return 'A resposta ficou longa demais e foi cortada. Tente de novo ou peça um texto menor.';
+  return 'Não deu certo desta vez'+(e?.message&&!/^\d+$/.test(e.message)?` (${e.message.slice(0,140)})`:'')+'. Tente de novo.';
+}
+async function claudeAPI(messages,{max=6000,link=false,onText,quiet=false}={}){
+  if(!navigator.onLine) throw new ErroAPI('offline');
+  const body={model:cfg.modelo||DEF.modelo,max_tokens:max,messages,stream:!quiet};
+  if(link) body.tools=[{type:'web_fetch_20250910',name:'web_fetch',max_uses:3}];
+  let r;
+  try{
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+  }catch(e){ throw new ErroAPI(navigator.onLine?'rede':'offline','Falha de conexão com a API'); }
+  if(!r.ok){
+    let j=null; try{ j=await r.json(); }catch(e){}
+    throw new ErroAPI(j?.error?.type||r.status, j?.error?.message||String(r.status));
+  }
+  if(quiet){ const j=await r.json(); return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''); }
+  // leitura do streaming: guarda cada bloco de texto e o tipo de cada bloco
+  const tipos=[], textos=[]; let stop=null, resto='';
+  const rd=r.body.getReader(), dec=new TextDecoder();
+  const evento=raw=>{
+    const data=raw.split('\n').filter(l=>l.startsWith('data:')).map(l=>l.slice(5).trim()).join('');
+    if(!data) return; let ev; try{ ev=JSON.parse(data); }catch(e){ return; }
+    if(ev.type==='content_block_start'){ tipos[ev.index]=ev.content_block?.type; textos[ev.index]=ev.content_block?.text||''; }
+    else if(ev.type==='content_block_delta'&&ev.delta?.type==='text_delta'){ textos[ev.index]=(textos[ev.index]||'')+ev.delta.text; onText&&onText(textos.join('')); }
+    else if(ev.type==='message_delta'){ stop=ev.delta?.stop_reason||stop; }
+    else if(ev.type==='error'){ throw new ErroAPI(ev.error?.type||'erro',ev.error?.message); }
+  };
+  for(;;){
+    const {value,done}=await rd.read(); if(done) break;
+    resto+=dec.decode(value,{stream:true});
+    let i; while((i=resto.indexOf('\n\n'))>=0){ evento(resto.slice(0,i)); resto=resto.slice(i+2); }
+  }
+  if(resto.trim()) evento(resto);
+  if(stop==='pause_turn') throw new ErroAPI('pause_turn');
+  if(stop==='max_tokens') throw new ErroAPI('max_tokens');
+  // só o texto escrito depois da última leitura de página
+  let ult=-1; tipos.forEach((t,i)=>{ if(t&&t!=='text') ult=i; });
+  return textos.filter((x,i)=>i>ult&&tipos[i]==='text').join('');
+}
+let busy=false;
+async function ask(messages,label,opts={}){
+  if(busy) return null;
+  busy=true; lock(true);
+  const t0=Date.now(); let words=0;
+  setStatus(`${label}…`);
+  const tick=setInterval(()=>setStatus(`${label}… ${Math.round((Date.now()-t0)/1000)} s${words?` · ${words} palavras`:(opts.link?' · lendo o link':'')}`),1000);
+  try{ return await claudeAPI(messages,{...opts,onText:t=>{words=(t.match(/\S+/g)||[]).length}}); }
+  catch(e){ setStatus(errMsg(e)); return null; }
+  finally{ clearInterval(tick); busy=false; lock(false); }
+}
+function lock(on){ for(const id of ['btnGerar','btnLimpar']) $(id).disabled=on; document.querySelectorAll('#out button').forEach(b=>b.disabled=on); }
+function setStatus(t){ $('status').textContent=t; }
+
+function readPauta(){
+  let url=$('fUrl').value.trim(); if(url&&!/^https?:\/\//i.test(url)) url='https://'+url;
+  return {url, data:$('fData').value, info:$('fInfo').value.trim(), fontes:$('fFontes').value.trim(), cred:$('fCred').value.trim()};
+}
+function pautaOk(p){
+  if(!p.info&&!p.url){ setStatus('Cole o link da matéria original ou as informações da pauta.'); $('fUrl').focus(); return false; }
+  if(p.url&&!/^https?:\/\/[^\s"'<>]+\.[^\s"'<>]+$/i.test(p.url)){ setStatus('O link parece incompleto. Cole o endereço inteiro da página.'); $('fUrl').focus(); return false; }
+  return true;
+}
+function novoPacote(k,p,msgs){
+  pkg=k; pauta=p; convo=msgs?[...msgs,{role:'assistant',content:JSON.stringify(pkg)}]:null; curId=null;
+  render(); saveHist();
+  $('out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=readPauta();
+  if(!pautaOk(p)) return;
+  if(!usaAPI()){ // modo copiar e colar
+    await copy(promptTexto(p,cfg), $('btnCopiar'), 'Pedido copiado');
+    pauta=p;
+    setStatus('Pedido copiado. Abra uma IA, cole e envie. Depois traga a resposta inteira para o passo 3.');
+    return;
+  }
+  const msgs=[{role:'user',content:promptJSON(p,cfg)}];
+  const txt=await ask(msgs,'Escrevendo o pacote',{link:!!p.url});
+  if(txt==null) return;
+  let k; try{ k=parseJSON(txt); }catch(err){ setStatus('A resposta veio fora do formato. Toque em Gerar pacote de novo.'); return; }
+  novoPacote(k,p,msgs); setStatus('Pacote pronto. Revise, ajuste se quiser e copie cada parte.');
+});
+const limpar=()=>{ for(const id of ['fUrl','fInfo','fFontes','fCred','fResp']) $(id).value=''; $('fData').value=today(); setStatus(''); $('fUrl').focus(); };
+$('btnLimpar').onclick=limpar; $('btnLimpar2').onclick=limpar;
+$('btnPrompt').onclick=async ()=>{
+  const p=readPauta(); if(!pautaOk(p)) return;
+  await copy(promptTexto(p,cfg), $('btnPrompt'), 'Pedido copiado');
+};
+$('btnColar').onclick=async()=>{
+  try{ const t=await navigator.clipboard.readText(); if(t){ $('fResp').value=t; montar(); return; } }catch(e){}
+  setStatus('Toque e segure na caixa do passo 3 e escolha Colar.'); $('fResp').focus();
+};
+function montar(){
+  const t=$('fResp').value;
+  if(!t.trim()){ setStatus('Cole a resposta da IA no passo 3 primeiro.'); $('fResp').focus(); return; }
+  let k; try{ k=lerPacote(t); }
+  catch(e){ setStatus('Não reconheci o pacote. Copie a resposta inteira da IA, com as linhas ■■■ de cada parte, e cole de novo.'); return; }
+  const esperando=!!aguardando; aguardando=null;
+  novoPacote(k,pauta||readPauta(),null);
+  setStatus(esperando?'Ajuste aplicado.':'Pacote pronto. Revise, ajuste se quiser e copie cada parte.');
+}
+$('btnMontar').onclick=montar;
+let aguardando=null;
+
+async function ajustar(pedido){
+  if(!pkg||!pedido.trim()) return;
+  if(!usaAPI()){
+    const m=`Ajuste o pacote abaixo do ${cfg.nome} conforme o pedido do editor: ${pedido.trim()}\n\nMantenha todas as regras anteriores e responda só com o pacote completo, em texto simples, com as mesmas quatro linhas de abertura (■), na mesma ordem.\n\n${pacoteTexto(pkg)}`;
+    await copy(m, document.querySelector('#out .adj .pri')||$('btnCopiar'), 'Pedido copiado');
+    aguardando='ajuste';
+    setStatus('Pedido de ajuste copiado. Cole na mesma conversa da IA e traga a resposta para o passo 3.');
+    $('fResp').value=''; $('fResp').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  const base=convo&&convo.length?convo:[{role:'user',content:promptJSON(pauta||readPauta(),cfg).replace(/Antes de escrever, abra o link[^]*?em "conferir"\./,'Trabalhe só com o material da pauta.')},{role:'assistant',content:JSON.stringify(pkg)}];
+  const msgs=[...base.slice(0,-1),{role:'assistant',content:JSON.stringify(pkg)},{role:'user',content:`Ajuste pedido pelo editor: ${pedido.trim()}\n\nAplique o ajuste e responda com o pacote completo, no mesmo formato JSON, mantendo todas as regras.`}];
+  const txt=await ask(msgs,'Ajustando o pacote');
+  if(txt==null) return;
+  try{ pkg=parseJSON(txt); }catch(err){ setStatus('A resposta veio fora do formato. Tente o ajuste de novo.'); return; }
+  convo=[...msgs,{role:'assistant',content:JSON.stringify(pkg)}];
+  render(); setStatus('Ajuste aplicado.'); saveHist();
+}
+async function encurtar(btn){
+  const m=`Reescreva este título de redes sociais de um jornal com no máximo 40 caracteres, contando os espaços. Mantenha o fato principal, use verbo, sem ponto final, sem emojis e sem hashtags. Responda só com o título.\n\nTítulo atual: ${pkg.redes.titulo}\nTítulo da matéria: ${pkg.materia.titulo}`;
+  if(!usaAPI()){
+    await copy(m, btn, 'Pedido copiado');
+    setStatus('Pedido para encurtar copiado. Cole na IA e depois cole o título novo no campo Título das redes.');
+    return;
+  }
+  for(let i=0;i<2;i++){
+    const t=await ask([{role:'user',content:m}],'Encurtando o título',{max:200});
+    if(t==null) return;
+    const v=t.trim().split('\n')[0].replace(/^["“]|["”]$/g,'').trim();
+    if(v.length<=40){ pkg.redes.titulo=v; render(); setStatus('Título encurtado.'); saveHist(); return; }
+  }
+  setStatus('Não consegui chegar a 40 caracteres. Edite o título à mão.');
+}
+
+/* ---------- copiar ---------- */
+async function copy(text,btn,ok='Copiado'){
+  const old=btn.textContent;
+  try{ await navigator.clipboard.writeText(text); btn.textContent=ok; }
+  catch(e){ btn.textContent='Selecione e copie'; }
+  setTimeout(()=>btn.textContent=old,1600);
+}
+
+/* ---------- resultado ---------- */
+const SECS=[
+  {k:'materia',nome:'Matéria completa',f:[['editoria','Editoria',0],['titulo','Título',90],['subtitulo','Subtítulo',200],['texto','Texto',0],['credito','Crédito',0]]},
+  {k:'capa',nome:'Destaque de capa',f:[['titulo','Título',70],['subtitulo','Subtítulo',0],['chamada','Chamada',300]]},
+  {k:'redes',nome:'Redes sociais',f:[['titulo','Título',40],['legenda','Legenda',0]]}
+];
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+function count(k,f,v,lim){ if(f==='texto') return `${(v.match(/\S+/g)||[]).length} palavras`; return lim?`${v.length}/${lim}`:`${v.length} caracteres`; }
+function secText(s){
+  const v=pkg[s.k];
+  if(s.k==='materia') return [v.titulo,v.subtitulo,v.texto,v.credito].filter(Boolean).join('\n\n');
+  if(s.k==='capa') return [v.titulo,v.subtitulo,v.chamada].filter(Boolean).join('\n\n');
+  return [v.titulo,v.legenda].filter(Boolean).join('\n\n');
+}
+function render(){
+  const out=$('out'); out.replaceChildren();
+  for(const s of SECS){
+    const blk=el('div','blk'), h=el('div','sec-h');
+    h.append(el('h3',null,s.nome),el('span','sp'));
+    const all=el('button','mini','Copiar tudo'); all.type='button'; all.onclick=()=>copy(secText(s),all);
+    h.append(all); blk.append(h);
+    for(const [f,lab,lim] of s.f){
+      const v=pkg[s.k][f]; if(f==='credito'&&!v) continue;
+      const box=el('div','fld t-'+f), fh=el('div','fh');
+      const n=el('span','n'+(lim&&v.length>lim?' over':''),count(s.k,f,v,lim));
+      fh.append(el('span',null,lab),n,el('span','sp'));
+      if(s.k==='redes'&&f==='titulo'&&v.length>40){ const b=el('button','mini',usaAPI()?'Encurtar':'Pedir título menor'); b.type='button'; b.onclick=()=>encurtar(b); fh.append(b); }
+      const cb=el('button','mini','Copiar'); cb.type='button';
+      const ta=el('textarea'); ta.value=v; ta.setAttribute('aria-label',`${s.nome}: ${lab}`); ta.rows=1;
+      cb.onclick=()=>copy(ta.value,cb);
+      if(f==='texto'&&/^## /m.test(v)) fh.append(el('span','n','· linhas com ## viram intertítulo ao colar no WordPress'));
+      ta.addEventListener('input',()=>{pkg[s.k][f]=ta.value;grow(ta);if((s.k==='redes'&&f==='titulo')||f==='editoria')refreshArt();n.textContent=count(s.k,f,ta.value,lim);n.className='n'+(lim&&ta.value.length>lim?' over':'');clearTimeout(ta._t);ta._t=setTimeout(saveHist,1200)});
+      fh.append(cb); box.append(fh,ta); blk.append(box);
+      requestAnimationFrame(()=>grow(ta));
+    }
+    if(s.k==='redes') blk.append(artBlock());
+    out.append(blk);
+  }
+  const c=el('div','blk'), ch=el('div','sec-h'); ch.append(el('h3',null,'Para conferir (não publicar)')); c.append(ch);
+  const cf=el('div','conf');
+  if(pkg.conferir.length){ cf.append(el('strong',null,'Antes de publicar, verifique:')); const ul=el('ul'); for(const x of pkg.conferir) ul.append(el('li',null,x)); cf.append(ul); }
+  else cf.textContent='Nada a conferir apontado. Ainda assim, revise nomes, datas e números.';
+  c.append(cf);
+  const adj=el('form','adj'), inp=el('input'); inp.placeholder='Peça um ajuste (ex.: encurte o texto para 400 palavras)'; inp.setAttribute('aria-label','Pedido de ajuste');
+  const ab=el('button','pri',usaAPI()?'Ajustar':'Copiar pedido de ajuste'); ab.type='submit'; ab.style.flex='0 0 auto';
+  adj.append(inp,ab); adj.addEventListener('submit',e=>{e.preventDefault();ajustar(inp.value)});
+  c.append(adj); out.append(c);
+}
+
+/* ---------- histórico ---------- */
+function drawHist(){
+  const ul=$('histList'); ul.replaceChildren();
+  $('histNote').textContent=hist.length?'':'Os pacotes gerados aparecem aqui.';
+  for(const h of hist){
+    const li=el('li'), b=el('button','open'); b.type='button';
+    b.append(el('span',null,h.pkg?.materia?.titulo||'Sem título'), el('small',null,new Date(h.t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})));
+    b.onclick=()=>{ pkg=h.pkg; pauta=h.pauta; convo=null; curId=h.id; if(pauta){$('fData').value=pauta.data||today();$('fInfo').value=pauta.info||'';$('fFontes').value=pauta.fontes||'';$('fCred').value=pauta.cred||'';} render(); setStatus('Pacote do histórico aberto.'); $('dHist').close(); };
+    const d=el('button','mini','Apagar'); d.type='button'; d.onclick=()=>delHist(h.id);
+    li.append(b,d); ul.append(li);
+  }
+}
+
+/* ---------- foto ---------- */
+let img=null, imgName='', crops={}, obs=[];
+const dim=(v,d)=>{const n=Math.round(+v);return n>=100&&n<=6000?n:d};
+const PRESETS=()=>[
+  {k:'site',nome:'Site',w:dim(cfg.siteW,1200),h:dim(cfg.siteH,675)},
+  {k:'redes',nome:'Redes sociais',w:dim(cfg.redesW,1080),h:dim(cfg.redesH,1350)}
+];
+const slug=t=>(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'');
+function loadImage(file){
+  if(!file||!/^image\//.test(file.type)){ $('fotoNote').textContent='Esse arquivo não é uma imagem.'; return; }
+  const url=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ img=im; imgName=file.name.replace(/\.[^.]+$/,''); crops={}; drawCrops(); refreshArt(); };
+  im.onerror=()=>{ $('fotoNote').textContent='Não consegui abrir essa imagem. Tente um JPG ou PNG.'; };
+  im.src=url;
+}
+$('fFoto').addEventListener('change',e=>{loadImage(e.target.files[0]);e.target.value=''});
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('on'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('on');loadImage(e.dataTransfer.files[0])});
+
+function region(p,st){
+  const iw=img.naturalWidth, ih=img.naturalHeight;
+  const sc=Math.max(p.w/iw,p.h/ih)*st.z, sw=p.w/sc, sh=p.h/sc;
+  const sx=Math.min(Math.max(0,st.cx*iw-sw/2),iw-sw), sy=Math.min(Math.max(0,st.cy*ih-sh/2),ih-sh);
+  st.cx=(sx+sw/2)/iw; st.cy=(sy+sh/2)/ih;
+  return {sx,sy,sw,sh};
+}
+function drawCrops(){
+  for(const o of obs) o.disconnect(); obs=[];
+  const box=$('crops'); box.replaceChildren();
+  if(!img) return;
+  drop.firstChild.textContent='Trocar a foto';
+  for(const p of PRESETS()){
+    const st=crops[p.k]||(crops[p.k]={z:1,cx:.5,cy:.5});
+    const wrap=el('div','crop'+(p.h>p.w?' alta':'')), ch=el('div','ch');
+    const bReset=el('button','mini','Centralizar'), bSave=el('button','mini','Baixar JPG');
+    bReset.type=bSave.type='button';
+    ch.append(el('span',null,p.nome),el('span','n',`${p.w} × ${p.h}`),el('span','sp'),bReset,bSave);
+    const cv=el('canvas'); cv.style.aspectRatio=`${p.w}/${p.h}`; cv.tabIndex=0;
+    cv.setAttribute('role','img'); cv.setAttribute('aria-label',`Recorte para ${p.nome}, ${p.w} por ${p.h} pixels. Use as setas para mover.`);
+    const zr=el('div','zoom'), zi=el('input'); zi.type='range'; zi.min='1'; zi.max='3'; zi.step='0.01'; zi.value=st.z; zi.setAttribute('aria-label','Zoom');
+    zr.append(el('span',null,'Zoom'),zi);
+    const warn=el('div','aviso'); warn.hidden=true;
+    const draw=()=>{
+      const W=cv.clientWidth; if(!W) return;
+      const dpr=window.devicePixelRatio||1;
+      cv.width=Math.round(W*dpr); cv.height=Math.round(W*p.h/p.w*dpr);
+      const c=cv.getContext('2d'); c.imageSmoothingQuality='high';
+      const r=region(p,st); c.drawImage(img,r.sx,r.sy,r.sw,r.sh,0,0,cv.width,cv.height);
+      if(p.k==='redes') refreshArt();
+      warn.hidden=r.sw>=p.w*0.98;
+      warn.textContent=`A foto tem pouca resolução para ${p.w} × ${p.h}: pode sair sem nitidez.`;
+    };
+    const ro=new ResizeObserver(draw); ro.observe(cv); obs.push(ro);
+    let last=null;
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);last={x:e.clientX,y:e.clientY}});
+    cv.addEventListener('pointermove',e=>{
+      if(!last) return;
+      const r=region(p,st), k=r.sw/cv.clientWidth;
+      st.cx-=(e.clientX-last.x)*k/img.naturalWidth; st.cy-=(e.clientY-last.y)*k/img.naturalHeight;
+      last={x:e.clientX,y:e.clientY}; draw();
+    });
+    const up=()=>{last=null}; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+    cv.addEventListener('keydown',e=>{
+      const m={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[e.key];
+      if(m){e.preventDefault();st.cx+=m[0];st.cy+=m[1];draw();}
+    });
+    zi.addEventListener('input',()=>{st.z=+zi.value;draw()});
+    bReset.onclick=()=>{st.z=1;st.cx=.5;st.cy=.5;zi.value=1;draw()};
+    bSave.onclick=()=>baixar(p,st,bSave);
+    wrap.append(ch,cv,zr,warn); box.append(wrap);
+  }
+}
+/* ---------- arte do Instagram ---------- */
+let artCv=null, artRaf=0, artNote=null;
+const LOGO='assets/logo-gazetao.png'; // logotipo O Gazetão, branco com fundo transparente
+let logoImg=null;
+if(LOGO){ logoImg=new Image(); logoImg.onload=()=>refreshArt(); logoImg.src=LOGO; }
+function artBlock(){
+  const box=el('div','art'), h=el('div','fh');
+  const b=el('button','mini','Baixar arte'); b.type='button'; b.onclick=()=>baixarArte(b);
+  h.append(el('span',null,'Arte do post · 1080 × 1350'),el('span','sp'));
+  if(podeCompartilhar()){ const sh=el('button','mini','Compartilhar'); sh.type='button'; sh.onclick=()=>compartilharArte(sh); h.append(sh); }
+  h.append(b);
+  artCv=el('canvas'); artCv.width=1080; artCv.height=1350;
+  artCv.setAttribute('role','img'); artCv.setAttribute('aria-label','Prévia da arte do post para o Instagram');
+  artNote=el('p','note');
+  box.append(h,artCv,artNote); refreshArt(); return box;
+}
+function refreshArt(){ if(artNote) artNote.textContent=img?'A foto vem do recorte "Redes sociais": arraste a foto lá para mudar o enquadramento.':'Escolha uma foto no quadro Foto para ela aparecer no fundo da arte.'; if(!artCv||!pkg) return; cancelAnimationFrame(artRaf); artRaf=requestAnimationFrame(drawArt); }
+function lines(c,text,max){
+  const out=[]; let cur='';
+  for(const w of text.split(/\s+/).filter(Boolean)){ const t=cur?cur+' '+w:w; if(c.measureText(t).width<=max||!cur) cur=t; else { out.push(cur); cur=w; } }
+  if(cur) out.push(cur); return out;
+}
+async function drawArt(){
+  if(!artCv||!pkg) return;
+  try{ await document.fonts.load('900 80px Montserrat'); await document.fonts.load('800 30px Montserrat'); }catch(e){}
+  const W=1080,H=1350,c=artCv.getContext('2d'),F='Montserrat,system-ui,sans-serif';
+  c.fillStyle='#004185'; c.fillRect(0,0,W,H);
+  if(img){
+    const p={k:'redes',w:W,h:H}, st=crops.redes||(crops.redes={z:1,cx:.5,cy:.5});
+    const r=region({...p,w:dim(cfg.redesW,1080),h:dim(cfg.redesH,1350)},st);
+    const sc=Math.max(W/r.sw,H/r.sh), dw=r.sw*sc, dh=r.sh*sc;
+    c.imageSmoothingQuality='high'; c.drawImage(img,r.sx,r.sy,r.sw,r.sh,(W-dw)/2,(H-dh)/2,dw,dh);
+  }
+  const g=c.createLinearGradient(0,H*.36,0,H);
+  g.addColorStop(0,'rgba(0,65,133,0)'); g.addColorStop(.45,'rgba(0,65,133,.92)'); g.addColorStop(1,'rgba(0,44,92,1)');
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.fillStyle='#e3001b'; c.fillRect(0,H-14,W,14);
+  // rodapé: logotipo e site
+  const fy=H-70;
+  if(logoImg&&logoImg.complete&&logoImg.naturalWidth){
+    const lw=430, lh=logoImg.naturalHeight*lw/logoImg.naturalWidth; c.drawImage(logoImg,64,fy+22-lh,lw,lh);
+  }else{
+    c.fillStyle='#fff'; c.textBaseline='alphabetic'; c.textAlign='left';
+    c.font=`900 58px ${F}`; c.fillText((cfg.nome||'').toUpperCase(),64,fy-18);
+    c.font=`500 24px ${F}`; c.globalAlpha=.9; c.fillText('um jornal de verdade',66,fy+14); c.globalAlpha=1;
+  }
+  c.font=`500 24px ${F}`; c.textAlign='right'; c.fillStyle='rgba(255,255,255,.9)'; try{c.letterSpacing='2px'}catch(e){} c.fillText((cfg.site||'').toUpperCase(),W-64,fy+14); try{c.letterSpacing='0px'}catch(e){} c.textAlign='left';
+  c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(64,fy-120,W-128,2);
+  // título
+  const t=(pkg.redes.titulo||pkg.materia.titulo||'').trim();
+  let size=100, ls=[];
+  do{ c.font=`900 ${size}px ${F}`; ls=lines(c,t,W-128); size-=4; }while((ls.length>3||ls.some(l=>c.measureText(l).width>W-128))&&size>52);
+  size+=4; const lh=Math.round(size*1.06), bottom=fy-160;
+  c.fillStyle='#fff'; c.textBaseline='alphabetic';
+  ls.forEach((l,i)=>c.fillText(l,64,bottom-(ls.length-1-i)*lh));
+  // editoria
+  const ed=(pkg.materia.editoria||'').trim().toUpperCase();
+  if(ed){
+    c.font=`800 30px ${F}`; const tw=c.measureText(ed).width, ty=bottom-(ls.length-1)*lh-size-34;
+    c.fillStyle='#e3001b'; c.fillRect(64,ty-36,tw+40,52); c.fillStyle='#fff'; c.fillText(ed,84,ty+2);
+  }
+}
+/* ---------- salvar e compartilhar imagens ---------- */
+function salvarArquivo(blob,nome){
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=nome; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const podeCompartilhar = () => { try{ return !!(navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'],{type:'image/jpeg'})],'t.jpg',{type:'image/jpeg'})]})); }catch(e){ return false; } };
+function aviso(btn,t){ const old=btn.dataset.txt||btn.textContent; btn.dataset.txt=old; btn.textContent=t; setTimeout(()=>{btn.textContent=old;delete btn.dataset.txt},1800); }
+async function arteBlob(){ await drawArt(); return await new Promise(res=>artCv.toBlob(res,'image/jpeg',0.9)); }
+async function baixarArte(btn){
+  if(!artCv) return;
+  const blob=await arteBlob(); if(!blob){ aviso(btn,'Não baixou'); return; }
+  salvarArquivo(blob,`${slug(pkg?.materia?.titulo)||'post'}-instagram.jpg`); aviso(btn,'Baixado');
+}
+async function compartilharArte(btn){
+  if(!artCv) return;
+  const blob=await arteBlob(); if(!blob){ aviso(btn,'Não deu'); return; }
+  const file=new File([blob],`${slug(pkg?.materia?.titulo)||'post'}-instagram.jpg`,{type:'image/jpeg'});
+  const legenda=[pkg?.redes?.titulo,pkg?.redes?.legenda].filter(Boolean).join('\n\n');
+  try{ if(legenda) await navigator.clipboard.writeText(legenda); }catch(e){}
+  try{ await navigator.share({files:[file]}); setStatus(legenda?'A legenda também foi copiada: é só colar no Instagram.':''); }
+  catch(e){ if(e?.name!=='AbortError') aviso(btn,'Não deu'); }
+}
+async function baixar(p,st,btn){
+  const c=document.createElement('canvas'); c.width=p.w; c.height=p.h;
+  const x=c.getContext('2d'); x.imageSmoothingQuality='high';
+  const r=region(p,st); x.drawImage(img,r.sx,r.sy,r.sw,r.sh,0,0,p.w,p.h);
+  const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.86));
+  if(!blob){ aviso(btn,'Não baixou'); return; }
+  salvarArquivo(blob,`${slug(pkg?.materia?.titulo)||slug(imgName)||'foto'}-${p.k}.jpg`); aviso(btn,'Baixado');
+}
+
+/* ---------- app instalável ---------- */
+let pedidoInstalar=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); pedidoInstalar=e; $('btnInstall').hidden=false; });
+$('btnInstall').onclick=async()=>{
+  if(!pedidoInstalar){ $('dAjuda').showModal(); return; }
+  pedidoInstalar.prompt();
+  try{ await pedidoInstalar.userChoice; }catch(e){}
+  pedidoInstalar=null; $('btnInstall').hidden=true;
+};
+window.addEventListener('appinstalled',()=>{ $('btnInstall').hidden=true; });
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
+window.addEventListener('online',()=>{ if(/internet/.test($('status').textContent)) setStatus(''); });
+
+loadAll();
+}
+</script>
+</body>
+</html>

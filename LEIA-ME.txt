@@ -1,0 +1,31 @@
+GAZ, a redação do O Gazetão
+Endereço depois de publicado: https://correiofluminense.github.io/gaz/
+
+COMO PUBLICAR NO GITHUB (faça no computador)
+
+1. Entre no GitHub com a conta correiofluminense.
+2. Crie um repositório novo chamado gaz, público.
+3. No repositório, clique em "Add file" > "Upload files".
+4. Arraste para a janela TODO o conteúdo desta pasta, com as subpastas
+   assets, fonts e icons (não arraste a pasta gaz em si, só o que está dentro).
+5. Clique em "Commit changes".
+6. Vá em Settings > Pages. Em "Branch", escolha main e a pasta / (root). Salve.
+7. Em um ou dois minutos o GAZ estará em https://correiofluminense.github.io/gaz/
+
+COMO INSTALAR NO CELULAR
+
+Android: abra o endereço no Chrome e toque em "Instalar" no topo do GAZ
+(ou no menu ⋮ > Adicionar à tela inicial).
+iPhone: abra no Safari, toque em Compartilhar > Adicionar à Tela de Início.
+
+QUANDO HOUVER UMA VERSÃO NOVA
+
+Suba os arquivos novos por cima dos antigos. O arquivo sw.js tem um número de
+versão (gaz-v1, gaz-v2...): ele precisa mudar a cada atualização para os
+celulares baixarem a versão nova.
+
+O QUE FICA NO APARELHO
+
+Configurações, histórico e a chave da API ficam só no aparelho e no navegador
+onde foram salvos. Nada disso vai para o GitHub. Para levar a outro aparelho,
+use Configurações > Salvar cópia (a chave da API não vai na cópia).
